@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拯救心愛的寵物大作戰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe6f0, #e6f7ff, #fff8d6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .app {
+      width: min(960px, 94vw);
+      min-height: 620px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.16);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .title {
+      text-align: center;
+      color: #ff6b9a;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      line-height: 1.7;
+      font-size: 18px;
+      color: #555;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      color: #4d78ff;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .card {
+      border: 3px solid transparent;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #ff9fbc;
+    }
+
+    .card.selected {
+      border-color: #ff5f91;
+      background: #fff0f6;
+    }
+
+    .emoji {
+      font-size: 44px;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      border: none;
+      background: linear-gradient(135deg, #ff6b9a, #ff9671);
+      color: white;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 18px rgba(255, 107, 154, 0.35);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn.secondary {
+      background: linear-gradient(135deg, #70c1ff, #6ee7b7);
+      box-shadow: 0 8px 18px rgba(112, 193, 255, 0.35);
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .status-box {
+      background: #f7f8ff;
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-weight: bold;
+      color: #4d5a77;
+    }
+
+    .hearts {
+      color: #ff4f7b;
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+
+    .battle-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .battle-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .character-big {
+      font-size: 76px;
+      margin: 12px 0;
+    }
+
+    .monster-big {
+      font-size: 86px;
+      margin: 12px 0;
+      animation: float 1.8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .hp-wrap {
+      width: 100%;
+      height: 22px;
+      background: #eee;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff4f7b, #ffb347);
+      transition: width 0.35s ease;
+    }
+
+    .question-box {
+      background: #f9fbff;
+      border: 2px solid #e7edff;
+      border-radius: 24px;
+      padding: 22px;
+      margin-top: 10px;
+    }
+
+    .situation {
+      background: #fff6df;
+      border-left: 6px solid #ffc857;
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      border: 2px solid #dfe7ff;
+      background: white;
+      color: #333;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option-btn:hover {
+      background: #eef4ff;
+      border-color: #7aa7ff;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      line-height: 1.8;
+      font-weight: bold;
+    }
+
+    .feedback.correct {
+      background: #e8fff1;
+      color: #1f8f4d;
+      border: 2px solid #8be0aa;
+    }
+
+    .feedback.wrong {
+      background: #fff0f0;
+      color: #c0392b;
+      border: 2px solid #ff9d9d;
+    }
+
+    .progress-note {
+      text-align: center;
+      color: #666;
+      margin-top: 12px;
+      line-height: 1.7;
+    }
+
+    .ending {
+      text-align: center;
+      padding: 45px 12px;
+    }
+
+    .ending-emoji {
+      font-size: 96px;
+      margin-bottom: 16px;
+    }
+
+    .ending h2 {
+      font-size: 34px;
+      color: #ff6b9a;
+    }
+
+    .ending p {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #555;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 20px;
+      }
+
+      .title {
+        font-size: 28px;
+      }
+
+      .battle-area {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 開始畫面 -->
+    <section id="startScreen">
+      <h1 class="title">拯救心愛的寵物大作戰</h1>
+      <p class="subtitle">
+        你的心愛寵物被怪物抓走了！<br />
+        請選擇你的角色，透過回答健康知識題目擊敗五隻怪物，成功救出寵物！
+      </p>
+
+      <h2 class="section-title">選擇你的角色</h2>
+      <div class="cards" id="characterCards"></div>
+
+      <div class="center">
+        <button class="btn" onclick="startGame()">開始冒險</button>
+      </div>
+    </section>
+
+    <!-- 遊戲畫面 -->
+    <section id="gameScreen" class="hidden">
+      <div class="topbar">
+        <div class="status-box">關卡：<span id="levelText">1</span> / 5</div>
+        <div class="status-box">角色：<span id="playerName">勇者</span></div>
+        <div class="status-box">生命：<span class="hearts" id="lifeText">❤️❤️❤️</span></div>
+      </div>
+
+      <div class="battle-area">
+        <div class="battle-card">
+          <h3>玩家</h3>
+          <div class="character-big" id="playerEmoji">🧑‍🚀</div>
+          <p id="playerRole">健康勇者</p>
+        </div>
+
+        <div class="battle-card">
+          <h3 id="monsterName">睡眠怪</h3>
+          <div class="monster-big" id="monsterEmoji">👾</div>
+          <p>怪物血量</p>
+          <div class="hp-wrap">
+            <div class="hp-bar" id="monsterHpBar"></div>
+          </div>
+          <p id="monsterHpText">100%</p>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="situation" id="situationText"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsBox"></div>
+        <div id="feedbackBox" class="feedback hidden"></div>
+        <p class="progress-note" id="progressNote"></p>
+      </div>
+    </section>
+
+    <!-- 結局畫面 -->
+    <section id="endingScreen" class="hidden ending">
+      <div class="ending-emoji" id="endingEmoji">🐶✨</div>
+      <h2 id="endingTitle">成功救出寵物！</h2>
+      <p id="endingMessage"></p>
+      <button class="btn secondary" onclick="restartGame()">重新挑戰</button>
+    </section>
+  </main>
+
+  <script>
+    // =========================
+    // 角色資料
+    // =========================
+    const characters = [
+      { name: "勇者", type: "人物角色", emoji: "🧑‍🚀", desc: "用勇氣面對健康挑戰" },
+      { name: "魔法師", type: "人物角色", emoji: "🧙‍♀️", desc: "用知識施展健康魔法" },
+      { name: "護衛", type: "人物角色", emoji: "🛡️", desc: "守護自己與寵物的健康" },
+      { name: "小貓", type: "動物角色", emoji: "🐱", desc: "靈活聰明的健康小貓" },
+      { name: "小狗", type: "動物角色", emoji: "🐶", desc: "充滿活力的健康小狗" },
+      { name: "小兔子", type: "動物角色", emoji: "🐰", desc: "可愛敏捷的健康小兔" }
+    ];
+
+    // =========================
+    // 關卡與題目資料
+    // damageNeed：需要答對幾題才擊敗怪物
+    // =========================
+    const levels = [
+      {
+        monster: "睡眠不足怪",
+        emoji: "👾",
+        damageNeed: 1,
+        questions: [
+          {
+            situation: "期中考週，你連續三天只睡4小時，覺得撐一下沒關係。",
+            question: "長期睡眠不足對專注力影響不大。",
+            options: ["A. 是", "B. 否"],
+            answer: 1,
+            explain: "睡眠不足會影響記憶力、專注力與情緒，反而降低學習效率。"
+          }
+        ]
+      },
+      {
+        monster: "含糖飲料怪",
+        emoji: "🧋👹",
+        damageNeed: 1,
+        questions: [
+          {
+            situation: "你每天都用手搖飲當作主要飲料來源。",
+            question: "每天喝含糖飲料對健康沒有明顯影響。",
+            options: ["A. 是", "B. 否"],
+            answer: 1,
+            explain: "長期攝取高糖飲料會增加肥胖、糖尿病及心血管疾病風險。"
+          }
+        ]
+      },
+      {
+        monster: "久坐魔王兵",
+        emoji: "🪑😈",
+        damageNeed: 1,
+        questions: [
+          {
+            situation: "你一天坐著上課加滑手機超過10小時。",
+            question: "只要沒有運動，久坐不會影響健康。",
+            options: ["A. 是", "B. 否"],
+            answer: 1,
+            explain: "久坐與代謝症候群、心血管疾病風險增加有關，即使年輕也會影響健康。"
+          }
+        ]
+      },
+      {
+        monster: "壓力與飲食怪",
+        emoji: "😵‍💫🐲",
+        damageNeed: 2,
+        questions: [
+          {
+            situation: "你同時有報告、考試與打工壓力，感到非常焦慮。",
+            question: "以下哪一個方式最有助於長期壓力管理？",
+            options: [
+              "A. 熬夜把事情一次做完",
+              "B. 每天安排固定時間休息與運動",
+              "C. 一直滑手機逃避",
+              "D. 喝能量飲料提神"
+            ],
+            answer: 1,
+            explain: "規律運動與休息可以有效降低壓力荷爾蒙，改善心理健康。"
+          },
+          {
+            situation: "你趕時間只能買便利商店食物。",
+            question: "哪一種搭配較健康？",
+            options: [
+              "A. 泡麵＋可樂",
+              "B. 炸雞＋珍奶",
+              "C. 沙拉＋茶葉蛋＋無糖飲料",
+              "D. 餅乾＋巧克力"
+            ],
+            answer: 2,
+            explain: "均衡攝取蛋白質、蔬菜與低糖飲品是較健康的選擇。"
+          }
+        ]
+      },
+      {
+        monster: "終極健康大魔王",
+        emoji: "👹🔥",
+        damageNeed: 3,
+        questions: [
+          {
+            situation: "你昨天熬夜到凌晨3點，今天早上還要上課。",
+            question: "最好的補救方式是？",
+            options: [
+              "A. 再喝咖啡撐一天",
+              "B. 中午小睡20–30分鐘",
+              "C. 完全不休息",
+              "D. 晚上繼續熬夜"
+            ],
+            answer: 1,
+            explain: "短時間午睡可幫助恢復精神，但不宜過長，以免影響晚上睡眠。"
+          },
+          {
+            situation: "你最近壓力大、情緒低落，但不想跟別人說。",
+            question: "以下哪一種做法較健康？",
+            options: [
+              "A. 一直忍耐",
+              "B. 找信任的人聊聊或尋求諮商",
+              "C. 喝酒紓壓",
+              "D. 完全忽略"
+            ],
+            answer: 1,
+            explain: "適當表達情緒與尋求支持，有助於心理健康與壓力調適。"
+          },
+          {
+            situation: "你平常沒有運動習慣，覺得很難開始。",
+            question: "最好的開始方式是？",
+            options: [
+              "A. 一開始就每天運動2小時",
+              "B. 從每週2–3次，每次30分鐘開始",
+              "C. 等有時間再說",
+              "D. 完全不運動"
+            ],
+            answer: 1,
+            explain: "循序漸進較容易養成長期運動習慣。"
+          }
+        ]
+      }
+    ];
+
+    // 備用題：答錯時會補充使用，讓玩家有機會繼續挑戰
+    const backupQuestions = [
+      {
+        situation: "你睡前習慣滑手機，常常越滑越晚。",
+        question: "睡前滑手機不會影響睡眠品質。",
+        options: ["A. 是", "B. 否"],
+        answer: 1,
+        explain: "藍光會影響褪黑激素分泌，降低睡眠品質。"
+      },
+      {
+        situation: "你為了準備考試，一天喝很多咖啡或能量飲料。",
+        question: "大量攝取咖啡因有助於長期提升專注力。",
+        options: ["A. 是", "B. 否"],
+        answer: 1,
+        explain: "過量咖啡因可能導致焦慮、心悸與睡眠問題。"
+      }
+    ];
+
+    // =========================
+    // 遊戲狀態
+    // =========================
+    let selectedCharacter = characters[0];
+    let currentLevelIndex = 0;
+    let currentQuestionIndex = 0;
+    let correctCountInLevel = 0;
+    let lives = 3;
+    let backupIndex = 0;
+    let usingBackupQuestion = false;
+
+    // =========================
+    // 初始化角色卡
+    // =========================
+    const characterCards = document.getElementById("characterCards");
+
+    characters.forEach((char, index) => {
+      const card = document.createElement("div");
+      card.className = "card" + (index === 0 ? " selected" : "");
+      card.innerHTML = `
+        <div class="emoji">${char.emoji}</div>
+        <h3>${char.name}</h3>
+        <p>${char.type}</p>
+        <small>${char.desc}</small>
+      `;
+      card.onclick = () => selectCharacter(index);
+      characterCards.appendChild(card);
+    });
+
+    function selectCharacter(index) {
+      selectedCharacter = characters[index];
+      document.querySelectorAll(".card").forEach((card, i) => {
+        card.classList.toggle("selected", i === index);
+      });
+    }
+
+    // =========================
+    // 開始遊戲
+    // =========================
+    function startGame() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      resetGameState();
+      renderGame();
+    }
+
+    function resetGameState() {
+      currentLevelIndex = 0;
+      currentQuestionIndex = 0;
+      correctCountInLevel = 0;
+      lives = 3;
+      backupIndex = 0;
+      usingBackupQuestion = false;
+    }
+
+    // =========================
+    // 顯示遊戲畫面
+    // =========================
+    function renderGame() {
+      const level = levels[currentLevelIndex];
+      const hpPercent = Math.max(0, 100 - (correctCountInLevel / level.damageNeed) * 100);
+
+      document.getElementById("levelText").textContent = currentLevelIndex + 1;
+      document.getElementById("playerName").textContent = selectedCharacter.name;
+      document.getElementById("playerEmoji").textContent = selectedCharacter.emoji;
+      document.getElementById("playerRole").textContent = `${selectedCharacter.type}｜${selectedCharacter.desc}`;
+      document.getElementById("lifeText").textContent = "❤️".repeat(lives) + "🤍".repeat(3 - lives);
+
+      document.getElementById("monsterName").textContent = level.monster;
+      document.getElementById("monsterEmoji").textContent = level.emoji;
+      document.getElementById("monsterHpBar").style.width = hpPercent + "%";
+      document.getElementById("monsterHpText").textContent = Math.round(hpPercent) + "%";
+
+      showQuestion(getCurrentQuestion());
+      updateProgressNote();
+    }
+
+    function getCurrentQuestion() {
+      const level = levels[currentLevelIndex];
+      if (usingBackupQuestion && backupIndex < backupQuestions.length) {
+        return backupQuestions[backupIndex];
+      }
+      return level.questions[currentQuestionIndex];
+    }
+
+    function showQuestion(q) {
+      document.getElementById("feedbackBox").className = "feedback hidden";
+      document.getElementById("feedbackBox").innerHTML = "";
+
+      document.getElementById("situationText").textContent = "情境：" + q.situation;
+      document.getElementById("questionText").textContent = "題目：" + q.question;
+
+      const optionsBox = document.getElementById("optionsBox");
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = option;
+        btn.onclick = () => answerQuestion(index);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function updateProgressNote() {
+      const level = levels[currentLevelIndex];
+      document.getElementById("progressNote").textContent =
+        `本關需答對 ${level.damageNeed} 題，目前已答對 ${correctCountInLevel} 題。`;
+    }
+
+    // =========================
+    // 作答判斷
+    // =========================
+    function answerQuestion(choiceIndex) {
+      const q = getCurrentQuestion();
+      const isCorrect = choiceIndex === q.answer;
+      const feedbackBox = document.getElementById("feedbackBox");
+      const optionButtons = document.querySelectorAll(".option-btn");
+
+      optionButtons.forEach(btn => btn.disabled = true);
+
+      if (isCorrect) {
+        correctCountInLevel++;
+        feedbackBox.className = "feedback correct";
+        feedbackBox.innerHTML = `✅ 答對了！你成功攻擊怪物！<br>教育重點：${q.explain}`;
+      } else {
+        lives--;
+        feedbackBox.className = "feedback wrong";
+        feedbackBox.innerHTML = `❌ 答錯了！你失去一條命。<br>教育重點：${q.explain}`;
+      }
+
+      updateMonsterHp();
+      document.getElementById("lifeText").textContent = "❤️".repeat(lives) + "🤍".repeat(3 - lives);
+      updateProgressNote();
+
+      setTimeout(() => {
+        if (lives <= 0) {
+          showEnding(false);
+          return;
+        }
+
+        const level = levels[currentLevelIndex];
+
+        if (correctCountInLevel >= level.damageNeed) {
+          nextLevelOrWin();
+        } else {
+          nextQuestionAfterAnswer(isCorrect);
+        }
+      }, 1500);
+    }
+
+    function updateMonsterHp() {
+      const level = levels[currentLevelIndex];
+      const hpPercent = Math.max(0, 100 - (correctCountInLevel / level.damageNeed) * 100);
+      document.getElementById("monsterHpBar").style.width = hpPercent + "%";
+      document.getElementById("monsterHpText").textContent = Math.round(hpPercent) + "%";
+    }
+
+    function nextQuestionAfterAnswer(isCorrect) {
+      const level = levels[currentLevelIndex];
+
+      // 若剛才使用備用題，使用完後回到原關卡流程
+      if (usingBackupQuestion) {
+        backupIndex++;
+        usingBackupQuestion = false;
+      } else {
+        currentQuestionIndex++;
+      }
+
+      // 若本關題目用完但還沒通關，使用備用題補充
+      if (currentQuestionIndex >= level.questions.length && correctCountInLevel < level.damageNeed) {
+        if (backupIndex < backupQuestions.length) {
+          usingBackupQuestion = true;
+        } else {
+          // 備用題也用完，就重新使用本關最後一題，避免遊戲卡住
+          currentQuestionIndex = level.questions.length - 1;
+        }
+      }
+
+      renderGame();
+    }
+
+    function nextLevelOrWin() {
+      currentLevelIndex++;
+
+      if (currentLevelIndex >= levels.length) {
+        showEnding(true);
+        return;
+      }
+
+      currentQuestionIndex = 0;
+      correctCountInLevel = 0;
+      usingBackupQuestion = false;
+      renderGame();
+    }
+
+    // =========================
+    // 結局
+    // =========================
+    function showEnding(isWin) {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endingScreen").classList.remove("hidden");
+
+      if (isWin) {
+        document.getElementById("endingEmoji").textContent = "🐶🐱🐰✨";
+        document.getElementById("endingTitle").textContent = "恭喜通關！成功救出心愛的寵物！";
+        document.getElementById("endingMessage").innerHTML =
+          "你擊敗了所有怪物，也學會了睡眠、飲食、運動與壓力管理的健康知識。<br>健康知識就是你的最強武器！";
+      } else {
+        document.getElementById("endingEmoji").textContent = "💔😢";
+        document.getElementById("endingTitle").textContent = "挑戰失敗，生命值歸零！";
+        document.getElementById("endingMessage").innerHTML =
+          "別灰心！重新挑戰一次，答對健康知識題目，就能再次接近心愛的寵物。";
+      }
+    }
+
+    function restartGame() {
+      document.getElementById("endingScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      resetGameState();
+    }
+  </script>
+</body>
+</html>
